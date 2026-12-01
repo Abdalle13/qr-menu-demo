@@ -3,16 +3,14 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Star, BellRing, Clock, MapPin } from "lucide-react";
+import { Star, Clock, MapPin } from "lucide-react";
 import { RESTAURANT_INFO } from "@/data/menu";
-import { useMenu } from "@/context/MenuContext";
 import { RestaurantLogo } from "@/components/RestaurantLogo";
 
 export default function WelcomePage() {
   const params = useParams<{ table: string }>();
   const table = params?.table || "Table-22";
   const formattedTable = decodeURIComponent(table).replace(/-/g, " ");
-  const { showToast } = useMenu();
   const [slideIndex, setSlideIndex] = useState(0);
 
   useEffect(() => {
@@ -80,17 +78,6 @@ export default function WelcomePage() {
             <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
             Evaluate us!
           </Link>
-
-          <button
-            type="button"
-            onClick={() =>
-              showToast(`Waiter notified for ${formattedTable}`)
-            }
-            className="flex items-center justify-center gap-2 w-full border border-neutral-200 hover:bg-neutral-50 text-neutral-700 font-medium py-3 rounded-2xl transition-colors text-sm"
-          >
-            <BellRing className="w-4 h-4 text-[#FF6B00]" />
-            Call Waiter
-          </button>
         </div>
 
         {/* Photo Carousel */}
