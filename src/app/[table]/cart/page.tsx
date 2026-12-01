@@ -68,11 +68,11 @@ export default function CartPage() {
               <Check className="w-7 h-7" />
             </div>
             <h2 className="text-lg font-bold text-neutral-900">
-              Order Received for {formattedTable}!
+              Order Received — {formattedTable}
             </h2>
             <p className="text-xs text-neutral-500 leading-relaxed">
-              This is a preview of how table ordering works. In Digital Menu
-              mode, customers can also simply show this list to their waiter.
+              Your order has been sent to the kitchen. A waiter will be with you
+              shortly.
             </p>
             <Link
               href={`/${table}/categories`}

@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft, UtensilsCrossed } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { RESTAURANT_INFO } from "@/data/menu";
+import { RestaurantLogo } from "@/components/RestaurantLogo";
 
 interface TopHeaderProps {
   table: string;
@@ -29,10 +30,8 @@ export function TopHeader({ table, backHref, title }: TopHeaderProps) {
         )}
 
         <div className="flex flex-col items-center text-center min-w-0">
-          <div className="flex items-center gap-1.5">
-            <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center shrink-0">
-              <UtensilsCrossed className="w-3.5 h-3.5 text-white" />
-            </span>
+          <div className="flex items-center gap-2">
+            <RestaurantLogo size="sm" />
             <span className="font-bold text-sm tracking-wide truncate">
               {title || RESTAURANT_INFO.name}
             </span>
@@ -42,12 +41,7 @@ export function TopHeader({ table, backHref, title }: TopHeaderProps) {
           </span>
         </div>
 
-        <Link
-          href={`/${table}/welcome`}
-          className="text-[11px] font-semibold bg-white/20 hover:bg-white/30 px-2.5 py-1 rounded-full shrink-0 transition-colors"
-        >
-          QR
-        </Link>
+        <div className="w-9 shrink-0" />
       </div>
     </header>
   );

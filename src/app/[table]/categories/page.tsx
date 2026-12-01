@@ -3,18 +3,15 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
-import { BellRing, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { CATEGORIES, MENU_ITEMS, RESTAURANT_INFO } from "@/data/menu";
 import { TopHeader } from "@/components/TopHeader";
 import { BottomNav } from "@/components/BottomNav";
-import { useMenu } from "@/context/MenuContext";
 
 export default function CategoriesPage() {
   const params = useParams<{ table: string }>();
   const searchParams = useSearchParams();
   const table = params?.table || "Table-22";
-  const formattedTable = decodeURIComponent(table).replace(/-/g, " ");
-  const { showToast } = useMenu();
 
   const initialCat = searchParams.get("cat") || CATEGORIES[0].id;
   const [activeCat, setActiveCat] = useState(initialCat);
@@ -67,22 +64,6 @@ export default function CategoriesPage() {
         </div>
       </div>
 
-      {/* Option 1 Waiter Banner */}
-      <div className="mx-4 mt-3 bg-orange-50 border border-orange-200/80 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
-        <p className="text-[11px] text-orange-900 leading-snug">
-          <span className="font-semibold">Digital Menu Mode:</span> Browse dishes
-          below or tap to notify your waiter.
-        </p>
-        <button
-          type="button"
-          onClick={() => showToast(`Waiter called to ${formattedTable}`)}
-          className="shrink-0 flex items-center gap-1 bg-[#FF6B00] text-white text-[11px] font-semibold px-2.5 py-1.5 rounded-xl active:scale-95 transition-transform"
-        >
-          <BellRing className="w-3 h-3" />
-          Waiter
-        </button>
-      </div>
-
       {/* Category Sections */}
       <main className="flex-1 px-4 py-4 space-y-7">
         {CATEGORIES.map((cat) => {
@@ -101,9 +82,6 @@ export default function CategoriesPage() {
                 <h2 className="text-sm font-bold tracking-wide text-neutral-900 uppercase">
                   {cat.name}
                 </h2>
-                <span className="text-[11px] font-medium text-neutral-400">
-                  {items.length} dishes
-                </span>
               </div>
 
               <div className="space-y-3">
@@ -115,16 +93,9 @@ export default function CategoriesPage() {
                   >
                     <div className="flex-1 min-w-0 flex flex-col justify-between">
                       <div>
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <h3 className="font-semibold text-sm text-neutral-900 leading-snug">
-                            {item.name}
-                          </h3>
-                          {item.badge && (
-                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-orange-50 text-[#FF6B00]">
-                              {item.badge}
-                            </span>
-                          )}
-                        </div>
+                        <h3 className="font-semibold text-sm text-neutral-900 leading-snug">
+                          {item.name}
+                        </h3>
                         {item.description && (
                           <p className="text-xs text-neutral-500 mt-1 line-clamp-2 leading-relaxed">
                             {item.description}
