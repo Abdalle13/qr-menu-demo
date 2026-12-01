@@ -22,7 +22,7 @@ export default function HomePage() {
   const fullUrl = `${origin}${targetPath}`;
 
   return (
-    <div className="min-h-dvh flex flex-col bg-neutral-50">
+    <div className="min-h-screen flex flex-col bg-neutral-50">
       <div className="bg-gradient-to-br from-[#FF6B00] via-[#FF851B] to-[#FFA726] text-white px-6 pt-7 pb-12 rounded-b-3xl shadow-md text-center">
         <div className="w-16 h-16 rounded-2xl bg-white mx-auto flex items-center justify-center shadow-md mb-3">
           <RestaurantLogo size="md" />

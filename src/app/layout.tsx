@@ -23,7 +23,7 @@ export default function RootLayout({
     <html lang="en" className={`${poppins.variable} h-full antialiased`}>
       <body className="min-h-full bg-neutral-100 text-neutral-900">
         <MenuProvider>
-          <div className="mx-auto min-h-dvh w-full max-w-md bg-white shadow-xl relative flex flex-col">
+          <div className="mx-auto min-h-screen w-full max-w-md bg-white shadow-xl relative flex flex-col">
             {children}
           </div>
         </MenuProvider>
