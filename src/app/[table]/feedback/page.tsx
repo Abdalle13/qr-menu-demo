@@ -55,12 +55,40 @@ export default function FeedbackPage() {
   const [comment, setComment] = useState("");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [saved, setSaved] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSaved(true);
-    showToast("Thank you for your feedback!");
+    if (submitting) return;
+    setSubmitting(true);
+
+    try {
+      const res = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          table_code: decodeURIComponent(table),
+          first_visit: firstVisit === "yes",
+          hygiene_rating: hygiene,
+          satisfaction_rating: satisfaction,
+          revisit_rating: revisit,
+          comment,
+          customer_name: name,
+          customer_phone: phone,
+        }),
+      });
+      if (res.ok) {
+        setSaved(true);
+        showToast("Thank you for your feedback!");
+      } else {
+        showToast("Could not save feedback");
+      }
+    } catch {
+      showToast("Network error");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -164,9 +192,10 @@ export default function FeedbackPage() {
 
             <button
               type="submit"
-              className="w-full bg-[#FF4D2D] hover:bg-[#e84325] text-white font-bold py-3.5 rounded-2xl shadow-md transition-colors"
+              disabled={submitting}
+              className="w-full bg-[#FF4D2D] hover:bg-[#e84325] disabled:opacity-60 text-white font-bold py-3.5 rounded-2xl shadow-md transition-colors"
             >
-              Save Feedback
+              {submitting ? "Saving..." : "Save Feedback"}
             </button>
           </form>
         )}

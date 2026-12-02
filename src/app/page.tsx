@@ -4,10 +4,11 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { QrCode, ExternalLink } from "lucide-react";
-import { RESTAURANT_INFO } from "@/data/menu";
+import { useMenu } from "@/context/MenuContext";
 import { RestaurantLogo } from "@/components/RestaurantLogo";
 
 export default function HomePage() {
+  const { restaurant, tables } = useMenu();
   const [tableNumber, setTableNumber] = useState("Table-22");
   const [origin, setOrigin] = useState("https://qr-menu-demo.vercel.app");
 
@@ -22,15 +23,15 @@ export default function HomePage() {
   const fullUrl = `${origin}${targetPath}`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-neutral-50">
+    <div className="mx-auto min-h-screen w-full max-w-md bg-neutral-50 shadow-xl relative flex flex-col">
       <div className="bg-gradient-to-br from-[#FF6B00] via-[#FF851B] to-[#FFA726] text-white px-6 pt-7 pb-12 rounded-b-3xl shadow-md text-center">
         <div className="w-16 h-16 rounded-2xl bg-white mx-auto flex items-center justify-center shadow-md mb-3">
           <RestaurantLogo size="md" />
         </div>
         <h1 className="text-lg font-bold tracking-wide">
-          {RESTAURANT_INFO.name}
+          {restaurant.name}
         </h1>
-        <p className="text-xs text-white/90 mt-1">{RESTAURANT_INFO.location}</p>
+        <p className="text-xs text-white/90 mt-1">{restaurant.location}</p>
       </div>
 
       <main className="flex-1 px-5 -mt-6 pb-8">
@@ -58,11 +59,11 @@ export default function HomePage() {
               onChange={(e) => setTableNumber(e.target.value)}
               className="w-full rounded-xl border border-neutral-200 px-3 py-2.5 text-sm font-medium text-neutral-800 bg-neutral-50 focus:outline-none focus:ring-2 focus:ring-[#FF6B00]"
             >
-              <option value="Table-01">Table 01</option>
-              <option value="Table-05">Table 05</option>
-              <option value="Table-12">Table 12</option>
-              <option value="Table-22">Table 22</option>
-              <option value="VIP-01">VIP 01</option>
+              {tables.map((t) => (
+                <option key={t.code} value={t.code}>
+                  {t.label}
+                </option>
+              ))}
             </select>
           </div>
 

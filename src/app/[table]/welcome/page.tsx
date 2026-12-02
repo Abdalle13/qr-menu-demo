@@ -4,21 +4,22 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Star, Clock, MapPin } from "lucide-react";
-import { RESTAURANT_INFO } from "@/data/menu";
+import { useMenu } from "@/context/MenuContext";
 import { RestaurantLogo } from "@/components/RestaurantLogo";
 
 export default function WelcomePage() {
   const params = useParams<{ table: string }>();
   const table = params?.table || "Table-22";
   const formattedTable = decodeURIComponent(table).replace(/-/g, " ");
+  const { restaurant } = useMenu();
   const [slideIndex, setSlideIndex] = useState(0);
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setSlideIndex((prev) => (prev + 1) % RESTAURANT_INFO.bannerImages.length);
+      setSlideIndex((prev) => (prev + 1) % restaurant.bannerImages.length);
     }, 3500);
     return () => clearInterval(timer);
-  }, []);
+  }, [restaurant.bannerImages.length]);
 
   return (
     <div className="min-h-dvh flex flex-col bg-white pb-8">
@@ -45,21 +46,21 @@ export default function WelcomePage() {
       {/* Main Content */}
       <div className="px-6 pt-14 text-center flex-1 flex flex-col">
         <h1 className="text-xl font-bold text-neutral-900 leading-snug">
-          {RESTAURANT_INFO.name}
+          {restaurant.name}
         </h1>
         <p className="text-sm text-neutral-500 mt-1.5">
-          {RESTAURANT_INFO.welcomeHeadline}
+          {restaurant.welcomeHeadline}
         </p>
 
         <div className="flex items-center justify-center gap-4 text-xs text-neutral-500 mt-3">
           <span className="flex items-center gap-1">
             <Clock className="w-3.5 h-3.5 text-[#FF6B00]" />
-            {RESTAURANT_INFO.hours}
+            {restaurant.hours}
           </span>
         </div>
         <div className="flex items-center justify-center gap-1 text-xs text-neutral-500 mt-1">
           <MapPin className="w-3.5 h-3.5 text-[#FF6B00]" />
-          {RESTAURANT_INFO.location}
+          {restaurant.location}
         </div>
 
         {/* Action Buttons */}
@@ -84,17 +85,17 @@ export default function WelcomePage() {
         <div className="mt-7">
           <div className="relative h-44 rounded-3xl overflow-hidden shadow-md bg-neutral-100">
             <img
-              src={RESTAURANT_INFO.bannerImages[slideIndex]}
+              src={restaurant.bannerImages[slideIndex]}
               alt="Restaurant dish"
               className="w-full h-full object-cover transition-all duration-500"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
             <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between">
               <span className="text-white text-xs font-semibold">
-                {RESTAURANT_INFO.tagline}
+                {restaurant.tagline}
               </span>
               <div className="flex gap-1.5">
-                {RESTAURANT_INFO.bannerImages.map((_, i) => (
+                {restaurant.bannerImages.map((_, i) => (
                   <button
                     key={i}
                     type="button"

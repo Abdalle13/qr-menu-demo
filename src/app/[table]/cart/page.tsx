@@ -1,30 +1,134 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { Check, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { RESTAURANT_INFO } from "@/data/menu";
+import { Check, Clock, ChefHat, Bell, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useMenu } from "@/context/MenuContext";
 import { TopHeader } from "@/components/TopHeader";
 import { BottomNav } from "@/components/BottomNav";
+
+interface TrackedOrder {
+  id: string;
+  table_code: string;
+  status: string;
+  total_amount: number;
+}
+
+const STATUS_META: Record<
+  string,
+  { label: string; desc: string; color: string }
+> = {
+  pending: {
+    label: "Order Received",
+    desc: "Waiting for kitchen confirmation...",
+    color: "bg-amber-100 text-amber-800",
+  },
+  preparing: {
+    label: "Preparing",
+    desc: "The kitchen is cooking your food now.",
+    color: "bg-blue-100 text-blue-800",
+  },
+  ready: {
+    label: "Ready to Serve",
+    desc: "Your order is ready and coming to your table!",
+    color: "bg-emerald-100 text-emerald-800",
+  },
+  served: {
+    label: "Served",
+    desc: "Enjoy your meal!",
+    color: "bg-emerald-100 text-emerald-800",
+  },
+  paid: {
+    label: "Completed & Paid",
+    desc: "Thank you for dining with us!",
+    color: "bg-neutral-100 text-neutral-800",
+  },
+};
 
 export default function CartPage() {
   const params = useParams<{ table: string }>();
   const table = params?.table || "Table-22";
   const formattedTable = decodeURIComponent(table).replace(/-/g, " ");
-  const { cart, totalPrice, updateQuantity, updateNote, clearCart, showToast } =
-    useMenu();
-  const [submitted, setSubmitted] = useState(false);
+  const {
+    cart,
+    totalPrice,
+    restaurant,
+    updateQuantity,
+    updateNote,
+    clearCart,
+    showToast,
+  } = useMenu();
 
-  const handlePlaceOrder = () => {
-    setSubmitted(true);
-    clearCart();
-    showToast(`Order preview sent for ${formattedTable}!`);
+  const [submitting, setSubmitting] = useState(false);
+  const [trackedOrder, setTrackedOrder] = useState<TrackedOrder | null>(null);
+
+  useEffect(() => {
+    if (!trackedOrder) return;
+    if (trackedOrder.status === "paid" || trackedOrder.status === "cancelled") {
+      return;
+    }
+
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/orders?id=${encodeURIComponent(trackedOrder.id)}`, {
+          cache: "no-store",
+        });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (json.order) {
+          setTrackedOrder(json.order);
+        }
+      } catch {
+        // Ignore transient poll errors
+      }
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [trackedOrder]);
+
+  const handlePlaceOrder = async () => {
+    if (cart.length === 0 || submitting) return;
+    setSubmitting(true);
+
+    try {
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          table_code: decodeURIComponent(table),
+          items: cart.map((c) => ({
+            menu_item_id: c.item.dbId || null,
+            item_name: c.item.name,
+            unit_price: c.unitPrice,
+            quantity: c.quantity,
+            selected_modifiers: c.selectedModifiers,
+            note: c.note,
+          })),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) {
+        showToast(json.error || "Could not submit order");
+        return;
+      }
+
+      setTrackedOrder(json.order);
+      clearCart();
+      showToast(`Order sent for ${formattedTable}!`);
+    } catch {
+      showToast("Network error while sending order");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
+  const statusInfo = trackedOrder
+    ? STATUS_META[trackedOrder.status] || STATUS_META.pending
+    : null;
+
   return (
-    <div className="min-h-dvh flex flex-col bg-neutral-50">
+    <div className="min-h-screen flex flex-col bg-neutral-50">
       <TopHeader table={table} backHref={`/${table}/categories`} />
 
       {/* 3-Step Progress */}
@@ -45,12 +149,12 @@ export default function CartPage() {
         <div className="h-px flex-1 bg-neutral-200 mx-2" />
         <div
           className={`flex items-center gap-1.5 ${
-            submitted ? "text-emerald-600" : "text-neutral-400"
+            trackedOrder ? "text-emerald-600" : "text-neutral-400"
           }`}
         >
           <span
             className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] ${
-              submitted
+              trackedOrder
                 ? "bg-emerald-100 text-emerald-600"
                 : "bg-neutral-100 text-neutral-400"
             }`}
@@ -62,23 +166,37 @@ export default function CartPage() {
       </div>
 
       <main className="flex-1 px-4 py-5 space-y-4">
-        {submitted ? (
-          <div className="bg-white rounded-3xl p-8 text-center shadow-sm border border-neutral-100 space-y-3 mt-4">
-            <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-              <Check className="w-7 h-7" />
+        {trackedOrder && statusInfo ? (
+          <div className="bg-white rounded-3xl p-7 text-center shadow-sm border border-neutral-100 space-y-4 mt-2">
+            <div className="w-14 h-14 rounded-full bg-orange-50 text-[#FF6B00] flex items-center justify-center mx-auto">
+              {trackedOrder.status === "preparing" ? (
+                <ChefHat className="w-7 h-7" />
+              ) : trackedOrder.status === "ready" ? (
+                <Bell className="w-7 h-7" />
+              ) : (
+                <Clock className="w-7 h-7" />
+              )}
             </div>
-            <h2 className="text-lg font-bold text-neutral-900">
-              Order Received — {formattedTable}
-            </h2>
-            <p className="text-xs text-neutral-500 leading-relaxed">
-              Your order has been sent to the kitchen. A waiter will be with you
-              shortly.
-            </p>
+
+            <div>
+              <span
+                className={`inline-block text-xs font-bold px-3 py-1 rounded-full mb-2 ${statusInfo.color}`}
+              >
+                {statusInfo.label}
+              </span>
+              <h2 className="text-lg font-bold text-neutral-900">
+                {formattedTable} — ${Number(trackedOrder.total_amount).toFixed(2)}
+              </h2>
+              <p className="text-xs text-neutral-500 mt-1 leading-relaxed">
+                {statusInfo.desc}
+              </p>
+            </div>
+
             <Link
               href={`/${table}/categories`}
               className="inline-block mt-2 bg-[#FF6B00] text-white text-sm font-semibold px-6 py-3 rounded-2xl"
             >
-              Back to Menu
+              Order More Dishes
             </Link>
           </div>
         ) : cart.length === 0 ? (
@@ -118,7 +236,7 @@ export default function CartPage() {
                         </h3>
                         <span className="text-sm font-bold text-neutral-900 shrink-0">
                           {(c.unitPrice * c.quantity).toFixed(2)}{" "}
-                          {RESTAURANT_INFO.currency}
+                          {restaurant.currency}
                         </span>
                       </div>
 
@@ -178,12 +296,15 @@ export default function CartPage() {
 
             <button
               type="button"
+              disabled={submitting}
               onClick={handlePlaceOrder}
-              className="w-full bg-[#FF4D2D] hover:bg-[#e84325] text-white font-bold py-3.5 rounded-2xl shadow-md flex items-center justify-between px-5 active:scale-[0.99] transition-transform"
+              className="w-full bg-[#FF4D2D] hover:bg-[#e84325] disabled:opacity-60 text-white font-bold py-3.5 rounded-2xl shadow-md flex items-center justify-between px-5 active:scale-[0.99] transition-transform"
             >
-              <span>Confirm Table Order</span>
               <span>
-                {totalPrice.toFixed(2)} {RESTAURANT_INFO.currency}
+                {submitting ? "Sending Order..." : "Confirm Table Order"}
+              </span>
+              <span>
+                {totalPrice.toFixed(2)} {restaurant.currency}
               </span>
             </button>
           </>

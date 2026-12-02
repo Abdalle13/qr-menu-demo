@@ -1,7 +1,14 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
-import { MenuItem } from "@/data/menu";
+import React, { createContext, useContext, useEffect, useState } from "react";
+import {
+  CATEGORIES,
+  Category,
+  MENU_ITEMS,
+  MenuItem,
+  RESTAURANT_INFO,
+} from "@/data/menu";
+import type { LiveTable } from "@/lib/live-menu";
 
 export interface CartItem {
   cartKey: string;
@@ -13,6 +20,10 @@ export interface CartItem {
 }
 
 interface MenuContextValue {
+  restaurant: typeof RESTAURANT_INFO & { id?: string };
+  categories: Category[];
+  items: MenuItem[];
+  tables: LiveTable[];
   cart: CartItem[];
   totalItems: number;
   totalPrice: number;
@@ -32,8 +43,46 @@ interface MenuContextValue {
 const MenuContext = createContext<MenuContextValue | undefined>(undefined);
 
 export function MenuProvider({ children }: { children: React.ReactNode }) {
+  const [restaurant, setRestaurant] = useState<
+    typeof RESTAURANT_INFO & { id?: string }
+  >(RESTAURANT_INFO);
+  const [categories, setCategories] = useState<Category[]>(CATEGORIES);
+  const [items, setItems] = useState<MenuItem[]>(MENU_ITEMS);
+  const [tables, setTables] = useState<LiveTable[]>([
+    { id: "t1", code: "Table-01", label: "Table 01", is_active: true },
+    { id: "t2", code: "Table-05", label: "Table 05", is_active: true },
+    { id: "t3", code: "Table-12", label: "Table 12", is_active: true },
+    { id: "t4", code: "Table-22", label: "Table 22", is_active: true },
+    { id: "t5", code: "VIP-01", label: "VIP 01", is_active: true },
+  ]);
+
   const [cart, setCart] = useState<CartItem[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/menu", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (data.restaurant) setRestaurant(data.restaurant);
+        if (Array.isArray(data.categories) && data.categories.length > 0) {
+          setCategories(data.categories);
+        }
+        if (Array.isArray(data.items)) {
+          setItems(data.items);
+        }
+        if (Array.isArray(data.tables) && data.tables.length > 0) {
+          setTables(data.tables);
+        }
+      })
+      .catch(() => {
+        // Fallback to initial data if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
@@ -111,6 +160,10 @@ export function MenuProvider({ children }: { children: React.ReactNode }) {
   return (
     <MenuContext.Provider
       value={{
+        restaurant,
+        categories,
+        items,
+        tables,
         cart,
         totalItems,
         totalPrice,

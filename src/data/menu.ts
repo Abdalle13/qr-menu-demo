@@ -13,6 +13,7 @@ export interface ModifierGroup {
 
 export interface MenuItem {
   id: string;
+  dbId?: string;
   categoryId: string;
   name: string;
   description?: string;

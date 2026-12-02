@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { CATEGORIES, MENU_ITEMS, RESTAURANT_INFO } from "@/data/menu";
+import { useMenu } from "@/context/MenuContext";
 import { TopHeader } from "@/components/TopHeader";
 import { BottomNav } from "@/components/BottomNav";
 
 export default function MenuGridPage() {
   const params = useParams<{ table: string }>();
   const table = params?.table || "Table-22";
+  const { categories, items, restaurant } = useMenu();
 
   return (
     <div className="min-h-dvh flex flex-col bg-neutral-50">
@@ -18,7 +19,7 @@ export default function MenuGridPage() {
         {/* Top Highlight Banner */}
         <div className="relative h-36 rounded-2xl overflow-hidden shadow-sm">
           <img
-            src={RESTAURANT_INFO.bannerImages[0]}
+            src={restaurant.bannerImages[0]}
             alt="Seafood specials"
             className="w-full h-full object-cover"
           />
@@ -34,8 +35,8 @@ export default function MenuGridPage() {
 
         {/* 3-Column Category Grid */}
         <div className="grid grid-cols-3 gap-3">
-          {CATEGORIES.map((cat) => {
-            const count = MENU_ITEMS.filter(
+          {categories.map((cat) => {
+            const count = items.filter(
               (item) => item.categoryId === cat.id
             ).length;
             return (

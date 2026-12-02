@@ -3,16 +3,15 @@
 import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Check, Minus, Plus } from "lucide-react";
-import { MENU_ITEMS, RESTAURANT_INFO } from "@/data/menu";
 import { useMenu } from "@/context/MenuContext";
 
 export default function ProductDetailPage() {
   const params = useParams<{ table: string; id: string }>();
   const router = useRouter();
   const table = params?.table || "Table-22";
-  const item = MENU_ITEMS.find((m) => m.id === params?.id);
+  const { items, restaurant, addToCart } = useMenu();
+  const item = items.find((m) => m.id === params?.id || m.dbId === params?.id);
 
-  const { addToCart } = useMenu();
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState("");
   const [selectedModifiers, setSelectedModifiers] = useState<
@@ -103,7 +102,7 @@ export default function ProductDetailPage() {
           <div className="flex items-start justify-between gap-3">
             <h1 className="text-xl font-bold text-neutral-900">{item.name}</h1>
             <span className="text-lg font-bold text-[#FF6B00] shrink-0">
-              {item.price.toFixed(2)} {RESTAURANT_INFO.currency}
+              {item.price.toFixed(2)} {restaurant.currency}
             </span>
           </div>
           {item.description && (
@@ -155,7 +154,7 @@ export default function ProductDetailPage() {
                           isSelected ? "text-amber-300" : "text-neutral-500"
                         }
                       >
-                        (+{opt.priceDelta.toFixed(2)} {RESTAURANT_INFO.currency})
+                        (+{opt.priceDelta.toFixed(2)} {restaurant.currency})
                       </span>
                     )}
                   </button>
@@ -198,7 +197,7 @@ export default function ProductDetailPage() {
         >
           <span>Add to list</span>
           <span>
-            {total.toFixed(2)} {RESTAURANT_INFO.currency}
+            {total.toFixed(2)} {restaurant.currency}
           </span>
         </button>
       </div>

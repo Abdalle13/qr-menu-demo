@@ -4,23 +4,24 @@ import { useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Search as SearchIcon, X } from "lucide-react";
-import { MENU_ITEMS, RESTAURANT_INFO } from "@/data/menu";
+import { useMenu } from "@/context/MenuContext";
 import { TopHeader } from "@/components/TopHeader";
 import { BottomNav } from "@/components/BottomNav";
 
 export default function SearchPage() {
   const params = useParams<{ table: string }>();
   const table = params?.table || "Table-22";
+  const { items, restaurant } = useMenu();
   const [query, setQuery] = useState("");
 
   const q = query.trim().toLowerCase();
   const filtered = q
-    ? MENU_ITEMS.filter(
+    ? items.filter(
         (item) =>
           item.name.toLowerCase().includes(q) ||
           item.description?.toLowerCase().includes(q)
       )
-    : MENU_ITEMS.slice(0, 8);
+    : items.slice(0, 8);
 
   return (
     <div className="min-h-dvh flex flex-col bg-neutral-50">
@@ -77,7 +78,7 @@ export default function SearchPage() {
                   </p>
                 )}
                 <p className="text-sm font-bold text-[#FF6B00] mt-1.5">
-                  {item.price.toFixed(2)} {RESTAURANT_INFO.currency}
+                  {item.price.toFixed(2)} {restaurant.currency}
                 </p>
               </div>
               <img

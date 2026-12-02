@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { Plus } from "lucide-react";
-import { CATEGORIES, MENU_ITEMS, RESTAURANT_INFO } from "@/data/menu";
+import { useMenu } from "@/context/MenuContext";
 import { TopHeader } from "@/components/TopHeader";
 import { BottomNav } from "@/components/BottomNav";
 
@@ -12,8 +12,9 @@ export default function CategoriesPage() {
   const params = useParams<{ table: string }>();
   const searchParams = useSearchParams();
   const table = params?.table || "Table-22";
+  const { categories, items: allItems, restaurant } = useMenu();
 
-  const initialCat = searchParams.get("cat") || CATEGORIES[0].id;
+  const initialCat = searchParams.get("cat") || categories[0]?.id || "";
   const [activeCat, setActiveCat] = useState(initialCat);
   const sectionRefs = useRef<Record<string, HTMLElement | null>>({});
 
@@ -44,7 +45,7 @@ export default function CategoriesPage() {
       {/* Sticky Horizontal Category Strip */}
       <div className="sticky top-[62px] z-20 bg-white border-b border-neutral-200 px-3 py-2.5 shadow-xs">
         <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-          {CATEGORIES.map((cat) => {
+          {categories.map((cat) => {
             const isActive = activeCat === cat.id;
             return (
               <button
@@ -66,8 +67,8 @@ export default function CategoriesPage() {
 
       {/* Category Sections */}
       <main className="flex-1 px-4 py-4 space-y-7">
-        {CATEGORIES.map((cat) => {
-          const items = MENU_ITEMS.filter((i) => i.categoryId === cat.id);
+        {categories.map((cat) => {
+          const items = allItems.filter((i) => i.categoryId === cat.id);
           if (items.length === 0) return null;
 
           return (
@@ -107,7 +108,7 @@ export default function CategoriesPage() {
                         <span className="text-sm font-bold text-neutral-900">
                           {item.price.toFixed(2)}{" "}
                           <span className="text-xs font-semibold text-neutral-500">
-                            {RESTAURANT_INFO.currency}
+                            {restaurant.currency}
                           </span>
                         </span>
                         <span className="w-7 h-7 rounded-full bg-neutral-100 text-neutral-700 flex items-center justify-center">
